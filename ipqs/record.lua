@@ -73,9 +73,12 @@ local function parse (reader, position)
     local value -- to be associated with column
     -- STRING
     if v.data == "STRING_DATA" then
-      -- 4-byte pointer to string data
-      local p = string.unpack("<I4", raw, nextByte)
-      nextByte = nextByte + 4
+      -- 4 or 8 byte pointer to string data
+      local pointerLen = (reader.version == 1) and 4 or 8
+      local p = (reader.version == 1) and
+      string.unpack("<I4", raw, nextByte) or
+      string.unpack("<I8", raw, nextByte)
+      nextByte = nextByte + pointerLen
       reader.file_:seek("set", p)
       local stringLength = reader.file_:read(1)
       stringLength = string.unpack("<I1", stringLength)
@@ -139,7 +142,8 @@ function Record.fetch (reader, ip)
   end
 
   -- traverse tree
-  local filePosition = reader.treeStart_+5 -- tree header is 5 bytes
+  local treeLen = (reader.version == 1) and 5 or 9
+  local filePosition = reader.treeStart_+ treeLen -- tree header is 5 bytes on v1, 9 bytes on v2
   local previous = {} -- used to go back up tree
   local position = 1 -- bit within ip address (Lua indexing starts at 1)
   local next -- byte offset (position within tree)
@@ -150,12 +154,16 @@ function Record.fetch (reader, ip)
       return nil, "invalid or nonexistent IP address specified for lookup (EID: 3)"
     end
     reader.file_:seek("set", filePosition)
-    local branches = reader.file_:read(8)
+    local branches = (reader.version == 1) and
+    reader.file_:read(8) or
+    reader.file_:read(16)
     if not branches then
       return nil, "invalid or nonexistent IP address specified for lookup (EID: 4)"
     end
-    local left = string.unpack("<I4", branches, 1)
-    local right = string.unpack("<I4", branches, 5)
+    local format = (reader.version == 1) and "<I4" or "<I8"
+    local size = (reader.version == 1) and 5 or 9
+    local left = string.unpack(format, branches, 1)
+    local right = string.unpack(format, branches, size)
     if literal then
       if literal[position] then -- bit is 1
         next = right

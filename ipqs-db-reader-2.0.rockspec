@@ -1,9 +1,9 @@
--- Copyright 2023 IPQualityScore LLC
+-- Copyright 2026 IPQualityScore LLC
 package = "ipqs-db-reader"
-version = "1.0-1"
+version = "2.0"
 source = {
    url = "git://github.com/IPQualityScore/LuaIPQSDBReader",
-   tag = "v1.0",
+   tag = "v2.0",
 }
 description = {
    summary = "IPQualityScore IP Reputation Flat File Database Reader",

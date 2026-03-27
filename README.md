@@ -1,5 +1,5 @@
 # IPQualityScore IP Reputation Flat File Database Lua Reader
-Copyright 2023 IPQualityScore LLC
+Copyright 2026 IPQualityScore LLC
 
 IPQualityScore offers a single file database engine that provides direct access to a copy of
 our entire IP address reputation database for on-premise deployment. The
