@@ -33,11 +33,24 @@ local function parse (reader, position)
     record.active_tor = byteOne & flag.ACTIVE_TOR == flag.ACTIVE_TOR
     record.public_access_point =
       byteOne & flag.PUBLIC_ACCESS_POINT == flag.PUBLIC_ACCESS_POINT
+    record.frequent_abuser =
+      byteOne & flag.FREQUENT_ABUSER == flag.FREQUENT_ABUSER
+    record.trusted_application =
+      byteOne & flag.TRUSTED_APPLICATION == flag.TRUSTED_APPLICATION
     -- Binary Option end
     nextByte = 3
   end
   local commonByte = string.unpack("B", raw, nextByte)
-  -- common byte has two unique bit fields: Connection Type, and Abuse Velocity
+  -- common byte contains Shared IP, Security Scanner, Dynamic IP, Connection Type and Abuse Velocity bit fields
+  -- Shared IP
+  record.shared_ip =
+    commonByte & flag.SHARED_IP == flag.SHARED_IP
+-- Security Scanner
+  record.security_scanner =
+    commonByte & flag.SECURITY_SCANNER == flag.SECURITY_SCANNER
+-- Dynamic IP
+  record.dynamic_ip =
+    commonByte & flag.DYNAMIC_IP == flag.DYNAMIC_IP
   -- Connection Type
   local connectionType = commonByte & flag.CONNECTION_MASK
   if connectionType == flag.RESIDENTIAL then
